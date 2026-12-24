@@ -1,10 +1,10 @@
-import { DasApiAsset } from '@metaplex-foundation/digital-asset-standard-api';
 import { Paper, SimpleGrid } from '@mantine/core';
+import { Asset } from '@/lib/assets';
 
 import { ExplorerNftDetails } from './ExplorerNftDetails';
 import { ExplorerInscriptionDetails } from './ExplorerInscriptionDetails';
 
-export function Explorer({ nft }: { nft: DasApiAsset }) {
+export function Explorer({ nft }: { nft: Asset }) {
   return (
     <SimpleGrid cols={2} mt="xl" spacing="lg" pb="xl">
       <Paper p="xl" radius="md">

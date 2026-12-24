@@ -29,7 +29,7 @@ export function ManageNftCard({ nft }: { nft: Omit<AssetWithInscription, 'pdaExi
             </Skeleton>
           </Card.Section>
           <Group justify="space-between" mt="md">
-            <Text fw={500}>{nft.content.metadata.name}</Text>
+            <Text fw={500}>{nft.name}</Text>
           </Group>
 
         </Card>

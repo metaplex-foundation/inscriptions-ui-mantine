@@ -1,8 +1,8 @@
 import { Badge, Box, Card, Group, Image, Skeleton, Text } from '@mantine/core';
-import { DasApiAsset } from '@metaplex-foundation/digital-asset-standard-api';
+import { Asset } from '@/lib/assets';
 import { useNftJson } from './hooks';
 
-export function NftCollectionCard({ nfts, numSelected }: { nfts: DasApiAsset[], numSelected: number }) {
+export function NftCollectionCard({ nfts, numSelected }: { nfts: Asset[], numSelected: number }) {
   // TODO fetch collection NFT
   const { error, isPending, data: json } = useNftJson(nfts[0]);
 
@@ -18,7 +18,7 @@ export function NftCollectionCard({ nfts, numSelected }: { nfts: DasApiAsset[], 
           </Skeleton>
         </Card.Section>
         <Group justify="space-between" mt="md">
-          <Text fw={500}>{nfts[0].content.metadata.name}</Text>
+          <Text fw={500}>{nfts[0].name}</Text>
         </Group>
 
       </Card>

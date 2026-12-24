@@ -20,7 +20,7 @@ export function NftCard({ nft, isSelected, showLinks }: { nft: AssetWithInscript
           </Skeleton>
         </Card.Section>
         <Group justify="space-between" mt="md">
-          <Text fw={500}>{nft.content.metadata.name}</Text>
+          <Text fw={500}>{nft.name}</Text>
         </Group>
         {showLinks &&
           <Stack mt="md" gap="xs" w="100%">

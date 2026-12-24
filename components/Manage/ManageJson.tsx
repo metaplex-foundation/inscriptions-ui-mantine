@@ -1,10 +1,10 @@
-import { DasApiAsset } from '@metaplex-foundation/digital-asset-standard-api';
 import { Badge, Button, Center, Group, JsonInput, Loader, Text } from '@mantine/core';
 import { CodeHighlightTabs } from '@mantine/code-highlight';
 import { useEffect, useState } from 'react';
+import { Asset } from '@/lib/assets';
 import { useNftInscription } from '../Inscribe/hooks';
 
-export function ManageJson({ nft, onUpdate }: { nft: DasApiAsset, onUpdate: (json: string) => void }) {
+export function ManageJson({ nft, onUpdate }: { nft: Asset, onUpdate: (json: string) => void }) {
   const inscriptionInfo = useNftInscription(nft, { fetchImage: true, fetchMetadata: true, fetchJson: true });
   const [newJson, setNewJson] = useState<string>(inscriptionInfo.data?.json ? JSON.stringify(inscriptionInfo.data?.json, null, 2) : '');
   const [validJson, setValidJson] = useState<boolean>(false);

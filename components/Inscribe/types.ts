@@ -1,6 +1,6 @@
-import { DasApiAsset } from '@metaplex-foundation/digital-asset-standard-api';
 import { InscriptionMetadata } from '@metaplex-foundation/mpl-inscription';
 import { Pda } from '@metaplex-foundation/umi';
+import { Asset } from '@/lib/assets';
 
 export interface InscriptionInfo {
   inscriptionPda: Pda
@@ -15,4 +15,4 @@ export interface InscriptionInfo {
   jsonValid?: boolean
 }
 
-export type AssetWithInscription = DasApiAsset & InscriptionInfo;
+export type AssetWithInscription = Asset & InscriptionInfo;

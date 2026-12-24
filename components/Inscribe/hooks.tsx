@@ -1,7 +1,7 @@
-import { DasApiAsset } from '@metaplex-foundation/digital-asset-standard-api';
 import { findAssociatedInscriptionAccountPda, findInscriptionMetadataPda, findMintInscriptionPda, safeFetchInscriptionMetadata } from '@metaplex-foundation/mpl-inscription';
 import { PublicKey, Umi } from '@metaplex-foundation/umi';
 import { useQuery } from '@tanstack/react-query';
+import { Asset } from '@/lib/assets';
 import { useUmi } from '@/providers/useUmi';
 import { InscriptionInfo } from './types';
 import { useEnv } from '@/providers/useEnv';
@@ -14,15 +14,15 @@ export async function accountExists(umi: Umi, account: PublicKey) {
   return false;
 }
 
-export const useNftJson = (nft: DasApiAsset) => useQuery({
+export const useNftJson = (nft: Asset) => useQuery({
   queryKey: ['fetch-nft-json', nft.id],
   queryFn: async () => {
-    const j = await (await fetch(nft.content.json_uri)).json();
+    const j = await (await fetch(nft.uri)).json();
     return j;
   },
 });
 
-export const useNftInscription = (nft: DasApiAsset, options: {
+export const useNftInscription = (nft: Asset, options: {
   fetchImage?: boolean;
   fetchMetadata?: boolean;
   fetchJson?: boolean
@@ -130,7 +130,7 @@ export const useUriBlob = (uri: string) => useQuery({
   },
 });
 
-export const useNftJsonWithImage = (nft: DasApiAsset) => {
+export const useNftJsonWithImage = (nft: Asset) => {
   const { isPending: jsonPending, data: json } = useNftJson(nft);
   const { isPending: imagePending, data: blob } = useUriBlob(json?.image);
 

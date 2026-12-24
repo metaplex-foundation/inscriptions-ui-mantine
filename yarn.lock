@@ -2699,15 +2699,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metaplex-foundation/digital-asset-standard-api@npm:^1.0.0":
-  version: 1.0.0
-  resolution: "@metaplex-foundation/digital-asset-standard-api@npm:1.0.0"
-  peerDependencies:
-    "@metaplex-foundation/umi": ^0.8.2
-  checksum: dd0e15ae253637082934ef4279194921427ae17007045b370d440839b34930c2b68d895e85a2d83cc310beadc0155743e31c1bb3514b39afbc4beb92c04a6711
-  languageName: node
-  linkType: hard
-
 "@metaplex-foundation/mpl-engraver@npm:^0.2.3":
   version: 0.2.3
   resolution: "@metaplex-foundation/mpl-engraver@npm:0.2.3"
@@ -15259,7 +15250,6 @@ __metadata:
     "@mantine/notifications": "npm:^7.3.2"
     "@mantine/nprogress": "npm:^7.3.2"
     "@mantine/tiptap": "npm:^7.3.2"
-    "@metaplex-foundation/digital-asset-standard-api": "npm:^1.0.0"
     "@metaplex-foundation/mpl-engraver": "npm:^0.2.3"
     "@metaplex-foundation/mpl-inscription": "npm:^0.8.0"
     "@metaplex-foundation/mpl-token-metadata": "npm:3.2.0-alpha.0"

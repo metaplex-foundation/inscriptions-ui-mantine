@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Explorer } from '@/components/Explorer/Explorer';
 import { useUmi } from '@/providers/useUmi';
 import { useEnv } from '@/providers/useEnv';
+import { fetchAsset } from '@/lib/assets';
 
 export default function ExplorerPage({ params }: { params: { mint: string } }) {
   const env = useEnv();
@@ -15,7 +16,7 @@ export default function ExplorerPage({ params }: { params: { mint: string } }) {
     retry: false,
     refetchOnMount: true,
     queryKey: ['fetch-nft', env, mint],
-    queryFn: async () => umi.rpc.getAsset(publicKey(mint)),
+    queryFn: async () => fetchAsset(umi, publicKey(mint)),
   });
   return (
     <Container size="xl" pb="xl">

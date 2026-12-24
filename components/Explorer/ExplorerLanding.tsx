@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { deserializeInscriptionMetadata, findAssociatedInscriptionAccountPda, findInscriptionMetadataPda, findMintInscriptionPda } from '@metaplex-foundation/mpl-inscription';
 import { Box, Center, Loader, SimpleGrid, Text, Title } from '@mantine/core';
 import { useUmi } from '@/providers/useUmi';
+import { fetchAssetsByOwner } from '@/lib/assets';
 import { InscriptionInfo } from '../Inscribe/types';
 import { useEnv } from '@/providers/useEnv';
 import { ExplorerNftCard } from './ExplorerNftCard';
@@ -13,8 +14,8 @@ export function ExplorerLanding() {
   const { error, isPending, data: nfts } = useQuery({
     queryKey: ['fetch-inscriptions', env, umi.identity.publicKey],
     queryFn: async () => {
-      const assets = await umi.rpc.getAssetsByOwner({ owner: umi.identity.publicKey });
-      const infos: Pick<InscriptionInfo, 'inscriptionPda' | 'inscriptionMetadataAccount' | 'imagePda'>[] = assets.items.map((nft) => {
+      const assets = await fetchAssetsByOwner(umi, umi.identity.publicKey);
+      const infos: Pick<InscriptionInfo, 'inscriptionPda' | 'inscriptionMetadataAccount' | 'imagePda'>[] = assets.map((nft) => {
         const inscriptionPda = findMintInscriptionPda(umi, { mint: nft.id });
         const inscriptionMetadataAccount = findInscriptionMetadataPda(umi, { inscriptionAccount: inscriptionPda[0] });
         const imagePda = findAssociatedInscriptionAccountPda(umi, {
@@ -46,7 +47,7 @@ export function ExplorerLanding() {
       });
 
       const result = infos.map((info, i) => ({
-        ...assets.items[i],
+        ...assets[i],
         ...info,
         metadata: inscriptionMetadata[i],
       }))

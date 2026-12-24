@@ -1,10 +1,10 @@
 import { Badge, Center, Group, Image, Loader, Stack, Text, Title } from '@mantine/core';
-import { DasApiAsset } from '@metaplex-foundation/digital-asset-standard-api';
 import { CodeHighlightTabs } from '@mantine/code-highlight';
+import { Asset } from '@/lib/assets';
 import { useNftInscription } from '../Inscribe/hooks';
 import { ExplorerStat } from './ExplorerStat';
 
-export function ExplorerInscriptionDetails({ nft }: { nft: DasApiAsset }) {
+export function ExplorerInscriptionDetails({ nft }: { nft: Asset }) {
   const inscriptionInfo = useNftInscription(nft, { fetchImage: true, fetchMetadata: true, fetchJson: true });
   return (
     <Stack>

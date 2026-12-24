@@ -1,14 +1,14 @@
 import { Button, Center, Container, Loader, Modal, Progress, Stack, Text, Title } from '@mantine/core';
-import { DasApiAsset } from '@metaplex-foundation/digital-asset-standard-api';
 import { useCallback } from 'react';
 import { close as inscriptionClose } from '@metaplex-foundation/mpl-inscription';
 import { notifications } from '@mantine/notifications';
 import { useDisclosure } from '@mantine/hooks';
 import { Pda, PublicKey } from '@metaplex-foundation/umi';
+import { Asset } from '@/lib/assets';
 import { useNftInscription } from '../Inscribe/hooks';
 import { useUmi } from '@/providers/useUmi';
 
-export function ManageDanger({ nft }: { nft: DasApiAsset }) {
+export function ManageDanger({ nft }: { nft: Asset }) {
   const inscriptionInfo = useNftInscription(nft, { fetchImage: true, fetchMetadata: true, fetchJson: true });
   const umi = useUmi();
   const [opened, { open, close }] = useDisclosure(false);

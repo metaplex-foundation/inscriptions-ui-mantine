@@ -6,8 +6,8 @@ import { createShard, findAssociatedInscriptionAccountPda, findInscriptionMetada
 import Compressor from 'compressorjs';
 import { useDisclosure } from '@mantine/hooks';
 import { Pda, TransactionBuilder, Umi } from '@metaplex-foundation/umi';
-import { DasApiAsset } from '@metaplex-foundation/digital-asset-standard-api';
 import { notifications } from '@mantine/notifications';
+import { Asset } from '@/lib/assets';
 import { useUmi } from '@/providers/useUmi';
 import { InscriptionSettings } from './ConfigureInscribe';
 import { useEnv } from '@/providers/useEnv';
@@ -38,7 +38,7 @@ type Calculated = {
   json: any;
   jsonLength: number;
   newImage?: Blob | File;
-  nft: DasApiAsset;
+  nft: Asset;
   quality: number;
   size: number;
   format: string;
@@ -70,7 +70,7 @@ export function DoInscribe({ inscriptionSettings, onComplete }: { inscriptionSet
           json = await client.fetchQuery({
             queryKey: ['fetch-nft-json', settings.nft.id],
             queryFn: async () => {
-              const j = await (await fetch(nft.content.json_uri)).json();
+              const j = await (await fetch(nft.uri)).json();
               return j;
             },
           });

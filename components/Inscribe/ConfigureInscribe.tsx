@@ -1,4 +1,3 @@
-import { DasApiAsset } from '@metaplex-foundation/digital-asset-standard-api';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { UseFormReturnType, useForm } from '@mantine/form';
 import { Badge, Box, Button, Card, Center, Checkbox, Grid, Group, Image, Loader, SegmentedControl, Select, Skeleton, Slider, Stack, Tabs, Text, ThemeIcon, rem } from '@mantine/core';
@@ -8,6 +7,7 @@ import Compressor from 'compressorjs';
 import { notifications } from '@mantine/notifications';
 import { IconArrowDown, IconBraces, IconPhoto } from '@tabler/icons-react';
 import { MIME_TYPES } from '@mantine/dropzone';
+import { Asset } from '@/lib/assets';
 import { useNftJsonWithImage } from './hooks';
 
 import classes from './ConfigureInscribe.module.css';
@@ -26,7 +26,7 @@ interface Settings {
 interface PreviewInfo { type: string, width: number, height: number, size: number, image: Blob | File }
 
 // TODO refactor this whole component
-function Row({ nft, form, counter, overrideable }: { nft: DasApiAsset, form: UseFormReturnType<{ [key: string]: Settings }>, counter?: number, overrideable?: boolean }) {
+function Row({ nft, form, counter, overrideable }: { nft: Asset, form: UseFormReturnType<{ [key: string]: Settings }>, counter?: number, overrideable?: boolean }) {
   const { json, image, isPending } = useNftJsonWithImage(nft);
   const [imageInfo, setImageInfo] = useState<{ width: number, height: number }>();
   const [previewInfo, setPreviewInfo] = useState<PreviewInfo>();
@@ -191,7 +191,7 @@ function Row({ nft, form, counter, overrideable }: { nft: DasApiAsset, form: Use
               </Skeleton>
             </Card.Section>
             <Group justify="space-between" mt="md">
-              <Text fw={500}>{nft.content.metadata.name}</Text>
+              <Text fw={500}>{nft.name}</Text>
             </Group>
 
             {json && <CodeHighlightTabs
@@ -367,15 +367,15 @@ function Row({ nft, form, counter, overrideable }: { nft: DasApiAsset, form: Use
 }
 
 export interface InscriptionSettings extends Settings {
-  nft: DasApiAsset
+  nft: Asset
 }
 
-export function ConfigureInscribe({ selectedNfts, onConfigure }: { selectedNfts: DasApiAsset[], onConfigure: (settings: InscriptionSettings[]) => void }) {
+export function ConfigureInscribe({ selectedNfts, onConfigure }: { selectedNfts: Asset[], onConfigure: (settings: InscriptionSettings[]) => void }) {
   const [collate, setCollate] = useState(true);
-  const [cGroups, setCGroups] = useState<{ [key: string]: { nfts: DasApiAsset[] } }>({});
+  const [cGroups, setCGroups] = useState<{ [key: string]: { nfts: Asset[] } }>({});
 
   useEffect(() => {
-    const groups: { [key: string]: { nfts: DasApiAsset[] } } = {};
+    const groups: { [key: string]: { nfts: Asset[] } } = {};
     selectedNfts.forEach((nft) => {
       const collection = getCollection(nft);
       if (!groups[collection]) {

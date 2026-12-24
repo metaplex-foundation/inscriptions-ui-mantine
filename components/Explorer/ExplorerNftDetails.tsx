@@ -1,10 +1,10 @@
 import { Center, Image, Loader, Stack, Text, Title } from '@mantine/core';
-import { DasApiAsset } from '@metaplex-foundation/digital-asset-standard-api';
 import { CodeHighlightTabs } from '@mantine/code-highlight';
+import { Asset } from '@/lib/assets';
 import { useNftJson } from '../Inscribe/hooks';
 import { ExplorerStat } from './ExplorerStat';
 
-export function ExplorerNftDetails({ nft }: { nft: DasApiAsset }) {
+export function ExplorerNftDetails({ nft }: { nft: Asset }) {
   const jsonInfo = useNftJson(nft);
   return (
     <Stack>

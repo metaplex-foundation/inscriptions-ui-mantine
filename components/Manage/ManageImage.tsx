@@ -1,11 +1,11 @@
-import { DasApiAsset } from '@metaplex-foundation/digital-asset-standard-api';
 import { Box, Button, Center, Image, Loader, Text } from '@mantine/core';
 import { MIME_TYPES } from '@mantine/dropzone';
 import { useState } from 'react';
+import { Asset } from '@/lib/assets';
 import { useNftInscription } from '../Inscribe/hooks';
 import { DropzoneButton } from '../Dropzone/DropzoneButton';
 
-export function ManageImage({ nft, onUpdate }: { nft: DasApiAsset, onUpdate: (image: File) => void }) {
+export function ManageImage({ nft, onUpdate }: { nft: Asset, onUpdate: (image: File) => void }) {
   const inscriptionInfo = useNftInscription(nft, { fetchImage: true, fetchMetadata: true, fetchJson: true });
   const [image, setImage] = useState<File | null>(null);
 

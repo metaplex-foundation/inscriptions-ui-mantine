@@ -1,4 +1,3 @@
-import { DasApiAsset } from '@metaplex-foundation/digital-asset-standard-api';
 import { Box, Center, Modal, Paper, Progress, SimpleGrid, Stack, Tabs, Text, Title, rem } from '@mantine/core';
 
 import { useCallback, useState } from 'react';
@@ -9,6 +8,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { IconAlertTriangle, IconBraces, IconInfoCircle, IconPhoto, IconWriting } from '@tabler/icons-react';
 import { Pda, PublicKey, TransactionBuilder } from '@metaplex-foundation/umi';
+import { Asset } from '@/lib/assets';
 import { useNftInscription } from '../Inscribe/hooks';
 
 import { useUmi } from '@/providers/useUmi';
@@ -20,7 +20,7 @@ import { buildAllocate, buildChunkedWriteData, prepareAndSignTxs, sendTxsWithRet
 import { ManageDanger } from './ManageDanger';
 import { ManageCustom } from './ManageCustom';
 
-export function Manage({ nft }: { nft: DasApiAsset }) {
+export function Manage({ nft }: { nft: Asset }) {
   const inscriptionInfo = useNftInscription(nft, { fetchImage: true, fetchMetadata: true, fetchJson: true });
   const umi = useUmi();
   const [progress, setProgress] = useState<number>(0);

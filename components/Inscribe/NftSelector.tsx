@@ -1,9 +1,9 @@
 import { Anchor, Box, Button, Center, Checkbox, Container, Group, Loader, Paper, SimpleGrid, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { DasApiAsset } from '@metaplex-foundation/digital-asset-standard-api';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 import { findAssociatedInscriptionAccountPda, findInscriptionMetadataPda, findMintInscriptionPda } from '@metaplex-foundation/mpl-inscription';
+import { Asset, fetchAssetsByAuthority } from '@/lib/assets';
 import { useUmi } from '@/providers/useUmi';
 import { NftCard } from './NftCard';
 import { NftCollectionCard } from './NftCollectionCard';
@@ -14,7 +14,7 @@ import { useEnv } from '@/providers/useEnv';
 
 export const UNCATAGORIZED = 'Uncategorized';
 
-export const getCollection = (nft: DasApiAsset) => nft.grouping.filter(({ group_key }) => group_key === 'collection')[0]?.group_value || UNCATAGORIZED;
+export const getCollection = (nft: Asset) => nft.collection ?? UNCATAGORIZED;
 
 export function NftSelector({ onSelect, selectedNfts }: { onSelect: (nfts: AssetWithInscription[]) => void, selectedNfts: AssetWithInscription[] }) {
   const env = useEnv();
@@ -31,8 +31,8 @@ export function NftSelector({ onSelect, selectedNfts }: { onSelect: (nfts: Asset
   const { error, isPending, data: nfts } = useQuery({
     queryKey: ['fetch-nfts', env, umi.identity.publicKey],
     queryFn: async () => {
-      const assets = await umi.rpc.getAssetsByAuthority({ authority: umi.identity.publicKey });
-      const infos: Pick<InscriptionInfo, 'inscriptionPda' | 'inscriptionMetadataAccount' | 'imagePda'>[] = assets.items.map((nft) => {
+      const assets = await fetchAssetsByAuthority(umi, umi.identity.publicKey);
+      const infos: Pick<InscriptionInfo, 'inscriptionPda' | 'inscriptionMetadataAccount' | 'imagePda'>[] = assets.map((nft) => {
         const inscriptionPda = findMintInscriptionPda(umi, { mint: nft.id });
         const inscriptionMetadataAccount = findInscriptionMetadataPda(umi, { inscriptionAccount: inscriptionPda[0] });
         const imagePda = findAssociatedInscriptionAccountPda(umi, {
@@ -64,7 +64,7 @@ export function NftSelector({ onSelect, selectedNfts }: { onSelect: (nfts: Asset
       });
 
       return infos.map((info, i) => ({
-        ...assets.items[i],
+        ...assets[i],
         inscriptionPda: infos[i].inscriptionPda,
         inscriptionMetadataAccount: infos[i].inscriptionMetadataAccount,
         imagePda: infos[i].imagePda,
@@ -269,7 +269,7 @@ export function NftSelector({ onSelect, selectedNfts }: { onSelect: (nfts: Asset
               : nfts?.filter((nft) => hideInscribed ? !nft.pdaExists : true)
                 .filter((nft) => {
                   if (showOnlyOwned) {
-                    return nft.ownership.owner === umi.identity.publicKey;
+                    return nft.ownedByAuthority;
                   }
                   return true;
                 })

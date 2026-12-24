@@ -3,6 +3,7 @@ import { deserializeInscriptionMetadata, findAssociatedInscriptionAccountPda, fi
 import { Box, Center, Checkbox, Loader, SimpleGrid, Space, Text, Title } from '@mantine/core';
 import { useState } from 'react';
 import { useUmi } from '@/providers/useUmi';
+import { fetchAssetsByAuthority } from '@/lib/assets';
 import { InscriptionInfo } from '../Inscribe/types';
 import { useEnv } from '@/providers/useEnv';
 import { ManageNftCard } from './ManageNftCard';
@@ -15,8 +16,8 @@ export function ManageLanding() {
   const { error, isPending, data: nfts } = useQuery({
     queryKey: ['fetch-ua-inscriptions', env, umi.identity.publicKey],
     queryFn: async () => {
-      const assets = await umi.rpc.getAssetsByAuthority({ authority: umi.identity.publicKey });
-      const infos: Pick<InscriptionInfo, 'inscriptionPda' | 'inscriptionMetadataAccount' | 'imagePda'>[] = assets.items.map((nft) => {
+      const assets = await fetchAssetsByAuthority(umi, umi.identity.publicKey);
+      const infos: Pick<InscriptionInfo, 'inscriptionPda' | 'inscriptionMetadataAccount' | 'imagePda'>[] = assets.map((nft) => {
         const inscriptionPda = findMintInscriptionPda(umi, { mint: nft.id });
         const inscriptionMetadataAccount = findInscriptionMetadataPda(umi, { inscriptionAccount: inscriptionPda[0] });
         const imagePda = findAssociatedInscriptionAccountPda(umi, {
@@ -48,7 +49,7 @@ export function ManageLanding() {
       });
 
       const result = infos.map((info, i) => ({
-        ...assets.items[i],
+        ...assets[i],
         ...info,
         metadata: inscriptionMetadata[i],
       }))
@@ -94,7 +95,7 @@ export function ManageLanding() {
           >
             {nfts?.filter((nft) => {
               if (showOnlyOwned) {
-                return nft.ownership.owner === umi.identity.publicKey;
+                return nft.ownedByAuthority;
               }
               return true;
             }).map((nft) => <ManageNftCard nft={nft} key={nft.id} />)}

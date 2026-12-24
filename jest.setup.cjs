@@ -1,5 +1,8 @@
 require('@testing-library/jest-dom');
 
+// Tests marked @jest-environment node have no window to patch.
+if (typeof window === 'undefined') return;
+
 const { getComputedStyle } = window;
 window.getComputedStyle = (elt) => getComputedStyle(elt);
 
