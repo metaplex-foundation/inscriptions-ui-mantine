@@ -36,6 +36,8 @@ const numberedKey = (prefix: number, n: number) => {
 const wallet = key(100);
 const someoneElse = key(101);
 const collectionMint = key(50);
+// The account type byte of a Token-2022 token account, then an ImmutableOwner extension with no data.
+const immutableOwner = [2, 7, 0, 0, 0];
 
 type Id = number | PublicKey;
 const idOf = (n: Id) => (typeof n === 'number' ? key(n) : n);
@@ -93,18 +95,20 @@ function createChain() {
       if (method !== 'getTokenAccountsByOwner') throw new Error(`Unexpected RPC method ${method}`);
       const [owner, { programId }]: [PublicKey, { programId: PublicKey }] = params;
       const { dataSlice }: { dataSlice: RpcDataSlice } = options.extra;
-      const filters: RpcDataFilter[] = [
-        { dataSize: getTokenSize() },
-        { memcmp: { offset: 32, bytes: publicKeyBytes(owner) } },
-      ];
+      // Token fixes a token account at 165 bytes. Token-2022 appends extensions to those bytes.
+      const isTokenAccount = ({ data }: RpcAccount) =>
+        programId === splToken ? data.length === getTokenSize() : data.length >= getTokenSize();
+      const heldByOwner: RpcDataFilter = { memcmp: { offset: 32, bytes: publicKeyBytes(owner) } };
       return {
-        value: programAccounts(programId, filters).map((account) => {
-          const data = account.data.slice(dataSlice.offset, dataSlice.offset + dataSlice.length);
-          return {
-            pubkey: account.publicKey,
-            account: { data: [base64.deserialize(data)[0], 'base64'] },
-          };
-        }),
+        value: programAccounts(programId, [heldByOwner])
+          .filter(isTokenAccount)
+          .map((account) => {
+            const data = account.data.slice(dataSlice.offset, dataSlice.offset + dataSlice.length);
+            return {
+              pubkey: account.publicKey,
+              account: { data: [base64.deserialize(data)[0], 'base64'] },
+            };
+          }),
       };
     },
   };
@@ -161,7 +165,7 @@ function createChain() {
         corrupt ? data.slice(0, 70) : data
       );
     },
-    hold(n: Id, owner: PublicKey, amount: number) {
+    hold(n: Id, owner: PublicKey, amount: number, extensions: number[] = []) {
       const mint = accounts.get(idOf(n));
       if (!mint) throw new Error(`Add mint ${n} before a token account for it`);
       tokenAccounts += 1;
@@ -175,7 +179,10 @@ function createChain() {
         delegatedAmount: 0,
         closeAuthority: null,
       });
-      put(numberedKey(200, tokenAccounts), mint.owner, data);
+      const account = new Uint8Array(data.length + extensions.length);
+      account.set(data);
+      account.set(extensions, data.length);
+      put(numberedKey(200, tokenAccounts), mint.owner, account);
     },
   };
 }
@@ -215,6 +222,15 @@ describe('fetchAssetsByOwner', () => {
       expect(ids(await fetchAssetsByOwner(chain.umi, wallet))).toEqual([key(1)]);
     }
   );
+
+  it('lists an NFT held in a Token-2022 account with extensions once', async () => {
+    const chain = createChain();
+    chain.addMint(1, { program: chain.umi.programs.getPublicKey('splToken2022') });
+    chain.addMetadata(1);
+    chain.hold(1, wallet, 1, immutableOwner);
+
+    expect(await fetchAssetsByOwner(chain.umi, wallet)).toEqual([asset(1)]);
+  });
 
   it('lists a mint held in two token accounts once', async () => {
     const chain = createChain();
@@ -288,6 +304,17 @@ describe('fetchAssetsByAuthority', () => {
       ]);
     }
   );
+
+  it('sets ownedByAuthority to true for an NFT held in a Token-2022 account with extensions', async () => {
+    const chain = createChain();
+    chain.addMint(1, { program: chain.umi.programs.getPublicKey('splToken2022') });
+    chain.addMetadata(1);
+    chain.hold(1, wallet, 1, immutableOwner);
+
+    expect(await fetchAssetsByAuthority(chain.umi, wallet)).toEqual([
+      { ...asset(1), ownedByAuthority: true },
+    ]);
+  });
 });
 
 describe.each([
