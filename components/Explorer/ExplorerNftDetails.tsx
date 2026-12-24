@@ -1,22 +1,22 @@
-import { Center, Image, Loader, Stack, Text, Title } from '@mantine/core';
+import { Badge, Center, Group, Image, Loader, Stack, Text, Title } from '@mantine/core';
 import { CodeHighlightTabs } from '@mantine/code-highlight';
 import { Asset } from '@/lib/assets';
 import { useNftJson } from '../Inscribe/hooks';
 import { ExplorerStat } from './ExplorerStat';
 
 export function ExplorerNftDetails({ nft }: { nft: Asset }) {
-  const jsonInfo = useNftJson(nft);
+  const { isPending, data: json } = useNftJson(nft);
   return (
     <Stack>
       <Text fz="md" tt="uppercase" fw={700} c="dimmed">NFT Details</Text>
-      {jsonInfo.isPending ? <Center h="20vh"><Loader /></Center> :
+      {isPending ? <Center h="20vh"><Loader /></Center> :
         <>
-          <Title>{jsonInfo.data.name}</Title>
+          <Title>{json?.name ?? nft.name}</Title>
 
-          <Image src={jsonInfo.data.image} maw={320} />
-          {jsonInfo.data.description && <ExplorerStat
+          {json && <Image src={json.image} maw={320} />}
+          {json?.description && <ExplorerStat
             label="Description"
-            value={jsonInfo.data.description}
+            value={json.description}
           />}
           <ExplorerStat
             label="Mint"
@@ -24,8 +24,11 @@ export function ExplorerNftDetails({ nft }: { nft: Asset }) {
             copyable
           />
 
-          <Text fz="xs" tt="uppercase" fw={700} c="dimmed">JSON Metadata</Text>
-          <CodeHighlightTabs
+          <Group gap="xs">
+            <Text fz="xs" tt="uppercase" fw={700} c="dimmed">JSON Metadata</Text>
+            {!json && <Badge color="red" variant="light">Could not load</Badge>}
+          </Group>
+          {json && <CodeHighlightTabs
             withExpandButton
             expandCodeLabel="Show full JSON"
             collapseCodeLabel="Show less"
@@ -34,9 +37,9 @@ export function ExplorerNftDetails({ nft }: { nft: Asset }) {
             code={[{
               fileName: 'metadata.json',
               language: 'json',
-              code: JSON.stringify(jsonInfo.data, null, 2),
+              code: JSON.stringify(json, null, 2),
             }]}
-          />
+          />}
         </>}
 
     </Stack>
